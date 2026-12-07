@@ -137,7 +137,8 @@ function metabase_write_own() {
   own="${project_path}/${METABASE_OWN}" ; from="$(metabase_plugin_dir)" ;
   mkdir -p -m 700 "${own}" && chmod 700 "${own}" || return 1 ;
   ( umask 077
-    [ -s "${own}/admin-password" ] || python3 -c 'import secrets; print("Ws-" + secrets.token_urlsafe(18), end="")' > "${own}/admin-password" ;
+    # The app's password rules ask for a digit: the made password always has some.
+    [ -s "${own}/admin-password" ] || python3 -c 'import secrets; print("Ws-" + secrets.token_urlsafe(18) + "-" + str(secrets.randbelow(900) + 100), end="")' > "${own}/admin-password" ;
     printf '%s\n' "${METABASE_LINE}" > "${own}/line" ;
   ) || return 1 ;
   cp "${from}/metabase-admin.py" "${own}/" || return 1 ;
@@ -354,7 +355,7 @@ function metabase_build() {
 function add_metabase_users() {
   local project_path="${WORKSPACE_ROOT}/${doc_name}/${PROJECT_NAME}" own ;
   own="${project_path}/${METABASE_OWN}" ;
-  ( umask 077 ; python3 -c 'import secrets; print("Ws-" + secrets.token_urlsafe(15), end="")' > "${own}/webship-viewer-password" ) || return 1 ;
+  ( umask 077 ; python3 -c 'import secrets; print("Ws-" + secrets.token_urlsafe(15) + "-" + str(secrets.randbelow(900) + 100), end="")' > "${own}/webship-viewer-password" ) || return 1 ;
   metabase_user "${project_path}" "${METABASE_VIEWER}" viewer "${own}/webship-viewer-password" || { echo "  The user ${METABASE_VIEWER} could not be made." ; return 1 ; } ;
   echo "  The user ${METABASE_VIEWER} is made (not an admin: it asks questions and changes no setting); its password is in ${METABASE_OWN}/webship-viewer-password." ;
 }

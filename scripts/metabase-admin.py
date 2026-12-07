@@ -48,7 +48,25 @@ def call(method, path, data=None, session=None):
             body = res.read().decode() or '{}'
             return res.status, (json.loads(body) if body.strip().startswith(('{', '[')) else {})
     except urllib.error.HTTPError as e:
-        return e.code, {}
+        # What the app says is wrong (a field and its rule), never what was sent.
+        try:
+            body = json.loads(e.read().decode() or '{}')
+        except ValueError:
+            body = {}
+        return e.code, {'errors': body.get('errors')} if isinstance(body, dict) and isinstance(body.get('errors'), dict) else {}
+
+
+def why(body):
+    errors = body.get('errors') if isinstance(body, dict) else None
+    if not errors:
+        return ''
+    flat = []
+    for key, value in errors.items():
+        if isinstance(value, dict):
+            flat += [f'{key}.{k}: {v}' for k, v in value.items() if isinstance(v, str)]
+        elif isinstance(value, str):
+            flat.append(f'{key}: {value}')
+    return (': ' + '; '.join(flat))[:300] if flat else ''
 
 
 def sign_in(email, password):
@@ -82,13 +100,13 @@ def admin():
         raise SystemExit(f'The app does not answer its setup properties (it answered {status}).')
     token = props.get('setup-token')
     if token and not props.get('has-user-setup'):
-        status, _ = call('POST', '/api/setup', {
+        status, body = call('POST', '/api/setup', {
             'token': token,
             'user': {'first_name': 'Site', 'last_name': 'Admin', 'email': ADMIN, 'password': password, 'site_name': SAMPLE},
             'prefs': {'site_name': SAMPLE, 'site_locale': 'en', 'allow_tracking': False},
         })
         if status != 200:
-            raise SystemExit(f'The admin could not be made through the setup API (the app answered {status}).')
+            raise SystemExit(f'The admin could not be made through the setup API (the app answered {status}{why(body)}).')
         said = 'admin made'
     else:
         said = 'admin kept'
@@ -156,9 +174,9 @@ def user():
                 if status != 200:
                     raise SystemExit(f'The user {email} could not be made (the app answered {status}).')
                 uid = made['id']
-            status, _ = call('PUT', f'/api/user/{uid}/password', {'password': password}, session)
+            status, body = call('PUT', f'/api/user/{uid}/password', {'password': password}, session)
             if status not in (200, 204):
-                raise SystemExit(f'The password of {email} could not be set (the app answered {status}).')
+                raise SystemExit(f'The password of {email} could not be set (the app answered {status}{why(body)}).')
             print(f'made {email}')
         elif COMMAND == 'remove':
             for u in found:

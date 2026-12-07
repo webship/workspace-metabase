@@ -123,6 +123,7 @@ test('a new project on DDEV: Metabase as a service of the project, DDEV\'s Postg
   const password = fs.readFileSync(path.join(own, 'admin-password'), 'utf8');
   const secret = fs.readFileSync(path.join(own, 'encryption-key'), 'utf8');
   assert.ok(password.length >= 20 && secret.length >= 64);
+  assert.match(password, /\d/, 'the app\'s password rules ask for a digit');
   assert.ok(!r.calls.includes(password) && !r.stdout.includes(password) && !r.calls.includes(secret), 'no secret on a command line or in the output');
   assert.strictEqual(fs.readFileSync(`${r.dir}/calls.log.input`, 'utf8'), password, 'the admin\'s password is the script\'s input');
   const env = fs.readFileSync(path.join(own, 'metabase.env'), 'utf8').split('\n');
