@@ -52,7 +52,7 @@ test('the functions carry the names the core\'s tools look for, and run the open
   for (const fn of ['metabase_export_db', 'metabase_import_db', 'metabase_db_extension']) {
     assert.doesNotMatch(src, new RegExp(`^function ${fn}\\(`, 'm'), `no database hook: the core dumps and loads PostgreSQL itself (${fn})`);
   }
-  assert.match(src, /^readonly METABASE_IMAGE='metabase\/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4';/m, '0.65.8, the open-source image, by digest');
+  assert.match(src, /^readonly METABASE_IMAGE='docker\.io\/metabase\/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4';/m, '0.65.8, the open-source image, by digest, its name in full (Podman takes no short name)');
   assert.doesNotMatch(src, /metabase-enterprise@|metabase\/metabase-enterprise:/, 'never the commercial image');
   assert.match(src, /^readonly METABASE_DATABASE='postgres:17';$/m, 'the project\'s PostgreSQL 17');
   assert.match(src, /echo "MB_DB_TYPE=postgres"/, 'its application database is PostgreSQL, never H2');

@@ -12,7 +12,7 @@ const FUNCTIONS = path.join(PKG, 'scripts', 'functions', 'fun-metabase.sh');
 const STAND_INS = path.join(PKG, 'tests', 'fixtures', 'stand-ins.sh');
 const read = (f: string) => fs.readFileSync(path.join(PKG, f), 'utf8');
 const tmp = (name: string) => fs.mkdtempSync(path.join(os.tmpdir(), `metabase-${name}-`));
-const IMAGE = 'metabase/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4';
+const IMAGE = 'docker.io/metabase/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4';
 
 // The cucumber.js webship-js 2.0.19 scaffolds (bin/init-webship.js), as far as the testing hook reads it.
 const SCAFFOLD = `module.exports = {

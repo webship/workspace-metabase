@@ -40,9 +40,9 @@ readonly METABASE_STEPS_VERSION='^2.0.0';
 
 # The release the builder is proven with: the open-source image on Docker Hub, by digest (never metabase-enterprise,
 # which is under a commercial licence). A newer one: put its name and digest here (and in the step pack's demo), and
-# run its proofs (README).
+# run its proofs (README). The name is written in full (docker.io/…): Podman takes no short name.
 readonly METABASE_LINE='0.65.8';
-readonly METABASE_IMAGE='metabase/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4';   # v0.65.8
+readonly METABASE_IMAGE='docker.io/metabase/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4';   # v0.65.8
 readonly METABASE_DATABASE='postgres:17';
 
 readonly METABASE_PORT='3000';

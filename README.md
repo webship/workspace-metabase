@@ -12,7 +12,7 @@ building and testing Metabase projects), each listed in the workspace folder of 
 
   | Release | Image |
   | --- | --- |
-  | 0.65.8 | `metabase/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4` |
+  | 0.65.8 | `docker.io/metabase/metabase@sha256:6ae46d8f7719fd38098cdd79183ded16efe364a74b877dbccad4557396cb32a4` |
 
 - **The project's PostgreSQL 17** (the core's own, db/db/db) is its application database (its users, questions,
   dashboards): the row's Backup and Restore dump and load it as for any project, and the
