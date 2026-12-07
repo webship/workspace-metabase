@@ -152,10 +152,14 @@ and the path of the project's password file (read at the run, never written into
 
 | Runtime | The address | Proven with this builder |
 | --- | --- | --- |
-| DDEV (the default) | `https://<name>.ddev.site` | Being proven |
-| Docker Compose (`--runtime docker`) | `http://127.0.0.1:<port>` | Being proven |
-| Podman (`--runtime podman`) | `http://127.0.0.1:<port>` | Being proven |
-| Kubernetes (`--runtime kubernetes`) | `http://<node address>:<NodePort>` | Being proven |
+| DDEV (the default) | `https://<name>.ddev.site` | Yes: built from nothing with `--install` in 118 s (the admin made through the setup API, the sample connected); the step pack 7/7; the testing hook, its first feature 2/2 twice; every cookie Secure on https (the session HttpOnly and Lax); the viewer made and deactivated; a backup with the core's PostgreSQL dump; a stop (10.7 s) and start (92 s), the admin signing in after it. memory.peak: Metabase 1536 MiB of 1536 MiB (its page cache: 1283 MiB in use, no OOM), PostgreSQL 370 MiB of 384 MiB, DDEV's web 512 MiB of 512 MiB (no OOM) |
+| Docker Compose (`--runtime docker`) | `http://127.0.0.1:<port>` | Yes: the admin made, the step pack 7/7, the viewer made and deactivated, a backup restored (the app started again once after the database was swapped, and the admin signs in), a stop (2.6 s); memory.peak: Metabase 1282 MiB of 1536 MiB, PostgreSQL 324 MiB of 384 MiB, the mail catcher 41 MiB of 128 MiB |
+| Podman (`--runtime podman`) | `http://127.0.0.1:<port>` | Yes: the same; a stop in 3.0 s; memory.peak: Metabase 1183 MiB of 1536 MiB, PostgreSQL 347 MiB of 384 MiB, the mail catcher 38 MiB of 128 MiB |
+| Kubernetes (`--runtime kubernetes`) | `http://<node address>:<NodePort>` | Yes (kind, its node capped at 3500 MB): the same, no error of the browser and none in the app's log; memory.peak: Metabase 1304 MiB of 1536 MiB, PostgreSQL 381 MiB of 384 MiB, the mail catcher 36 MiB of 128 MiB |
+
+Each proof ran Metabase 0.65.8 on core 1.0.68 and the step pack's suite (the admin's session and its cookies, a wrong
+password, a member's account, a SQL question saved and opened, rows counted, a collection, a dashboard and its card)
+from this machine against the project's address, with no request outside it and no OOM kill (`journalctl -k`) in any.
 
 Lando and Docksal are runtimes of the workspace too, not proven with this builder yet: it says so and stops, before
 anything is made.
