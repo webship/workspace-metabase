@@ -50,10 +50,12 @@ in the step pack's demo), and run the proofs of the Runtimes table again. Take i
 
 ## Security
 
-- **Its cookies.** The app keeps its session in cookies: `metabase.SESSION` and `metabase.DEVICE` (HttpOnly) and
-  `metabase.TIMEOUT` (read by its page), all SameSite=Lax. Behind DDEV's TLS they are flagged Secure: the app's address
-  is https (`MB_SITE_URL`), and DDEV's nginx tells it the scheme the router saw (`X-Forwarded-Proto`). The first
-  feature checks it: `Then the BI app's cookies should be safe for its scheme`.
+- **Its cookies.** The app keeps its session in cookies. Behind DDEV's TLS every one is flagged Secure: the app's
+  address is https (`MB_SITE_URL`), and DDEV's nginx tells it the scheme the router saw (`X-Forwarded-Proto`). Seen on
+  a DDEV project of this builder: `metabase.SESSION` Secure, HttpOnly, SameSite=Lax; `metabase.TIMEOUT` Secure, Lax
+  (its page reads it); `metabase.DEVICE` Secure, HttpOnly, SameSite=None (it only marks a browser the app has seen, for
+  its notice of a sign-in from a new device, and is no session). The first feature checks it: `Then the BI app's cookies
+  should be safe for its scheme`.
 - **Passwords** only in 0600 files of the project's folder, given to the plugin's script on its input. The script ends
   every API session it opens, and never prints a password or a session.
 
