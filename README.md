@@ -18,7 +18,8 @@ building and testing Metabase projects), each listed in the workspace folder of 
   dashboards): the row's Backup and Restore dump and load it as for any project, and the
   [PostgreSQL plugin](https://github.com/webship/workspace-postgresql) adds its DATABASE menu. Never the app's built-in
   H2 file, which its makers advise against for any real use. The passwords of the databases it connects to are kept
-  encrypted with a key made for the project (`MB_ENCRYPTION_SECRET_KEY`).
+  encrypted with a key made for the project (`MB_ENCRYPTION_SECRET_KEY`), and its sessions are signed with another
+  (`MB_SESSION_SECRET_KEY`): without one, anyone who can read the database could forge a session.
 - **No setup left open.** The app's first start opens a setup wizard to whoever comes first. With `--install` the plugin
   closes it at once through the app's own setup API, from this machine, making the admin `admin@example.com` with the
   password in `.webship-metabase/admin-password` (0600), read on the script's input, never on a command line; a build
@@ -39,7 +40,8 @@ building and testing Metabase projects), each listed in the workspace folder of 
   `X-Forwarded-Proto`).
 - **On Docker Compose, Podman and Kubernetes,** the image is the runtime layer's generic stack (its web container), and
   its own start (`/app/run_metabase.sh`, which runs the server itself when it is not root) is the server, as the stack's
-  user.
+  user. The app stops for good when its database goes away as it starts (Restore swaps the database under it), and the
+  stack's web container is not started again by itself: the start is tried again, five times at most.
 
 ### A newer release
 
@@ -126,7 +128,7 @@ bash cmd-metabase-project.sh reports --install --launch          # and open it i
 ```
 
 The builder deletes a project of the same name first. The project's folder holds `.webship-metabase/` (0700):
-`metabase.env` (the app's settings, 0600), `encryption-key` (0600), `admin-password` (0600), `metabase-admin.py`, and
+`metabase.env` (the app's settings, 0600), `encryption-key` and `session-key` (0600, made once), `admin-password` (0600), `metabase-admin.py`, and
 `sample/allotment.sqlite`.
 
 ### Backup and restore

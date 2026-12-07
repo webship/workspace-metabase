@@ -119,7 +119,7 @@ test('a new project on DDEV: Metabase as a service of the project, DDEV\'s Postg
   const dir = path.join(root, 'dev', 'mb2');
   const own = path.join(dir, '.webship-metabase');
   assert.strictEqual(fs.statSync(own).mode & 0o777, 0o700);
-  for (const f of ['admin-password', 'metabase.env', 'encryption-key']) assert.strictEqual(fs.statSync(path.join(own, f)).mode & 0o777, 0o600, f);
+  for (const f of ['admin-password', 'metabase.env', 'encryption-key', 'session-key']) assert.strictEqual(fs.statSync(path.join(own, f)).mode & 0o777, 0o600, f);
   const password = fs.readFileSync(path.join(own, 'admin-password'), 'utf8');
   const secret = fs.readFileSync(path.join(own, 'encryption-key'), 'utf8');
   assert.ok(password.length >= 20 && secret.length >= 64);
@@ -127,7 +127,7 @@ test('a new project on DDEV: Metabase as a service of the project, DDEV\'s Postg
   assert.ok(!r.calls.includes(password) && !r.stdout.includes(password) && !r.calls.includes(secret), 'no secret on a command line or in the output');
   assert.strictEqual(fs.readFileSync(`${r.dir}/calls.log.input`, 'utf8'), password, 'the admin\'s password is the script\'s input');
   const env = fs.readFileSync(path.join(own, 'metabase.env'), 'utf8').split('\n');
-  for (const line of ['MB_DB_TYPE=postgres', 'MB_DB_HOST=db', 'MB_DB_DBNAME=db', 'MB_JETTY_PORT=3000', 'MB_SITE_URL=https://mb2.ddev.site', `MB_ENCRYPTION_SECRET_KEY=${secret}`,
+  for (const line of ['MB_DB_TYPE=postgres', 'MB_DB_HOST=db', 'MB_DB_DBNAME=db', 'MB_JETTY_PORT=3000', 'MB_SITE_URL=https://mb2.ddev.site', `MB_ENCRYPTION_SECRET_KEY=${secret}`, `MB_SESSION_SECRET_KEY=${fs.readFileSync(path.join(own, 'session-key'), 'utf8')}`,
     'JAVA_OPTS=-Xmx768m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=128m -XX:MaxDirectMemorySize=64m -Xss512k -XX:+UseSerialGC',
     'MB_ANON_TRACKING_ENABLED=false', 'MB_CHECK_FOR_UPDATES=false', 'MB_SNOWPLOW_AVAILABLE=false', 'MB_ENABLE_EMBEDDING=false', 'MB_LOAD_SAMPLE_CONTENT=false']) assert.ok(env.includes(line), line);
   // The sample: a SQLite file of the made-up data, readable by the app, in a folder of its own (never the secrets').
@@ -188,7 +188,12 @@ for (const rt of ['docker', 'podman', 'kubernetes']) {
     assert.match(r.calls, /^rt_claim metabase$/m);
     assert.ok(r.calls.includes(`rt_stack image ${IMAGE}\n`));
     assert.match(r.calls, /^rt_web_build metabase: ENTRYPOINT \[\] $/m);
-    assert.match(r.calls, /^rt_serve 3000 set -a ; \. \.\/\.webship-metabase\/metabase\.env ; set \+a ; cd \/tmp && exec \/app\/run_metabase\.sh$/m);
+    const serve = (r.calls.match(/^rt_serve 3000 (.*)$/m) || [])[1] || '';
+    assert.match(serve, /^set -a ; \. \.\/\.webship-metabase\/metabase\.env ; set \+a ; cd \/tmp && /, 'its settings from the project\'s file, from a folder its user may write');
+    assert.match(serve, /\/app\/run_metabase\.sh & pid=\$! ; wait \$\{pid\} && exit 0/, 'the image\'s own start');
+    assert.match(serve, /\[ \$\{n\} -ge 5 \] && exit 1/, 'tried again after a stop, five times at most');
+    assert.match(serve, /trap 'kill -TERM \$\{pid\}/, 'a stop of the container stops the app');
+    assert.strictEqual(spawnSync('bash', ['-n', '-c', serve]).status, 0, 'the serve line parses');
     assert.match(r.calls, /^rt_memory web 1536m\nrt_memory mail 128m\nrt_memory db 384m$/m, 'the app, the stack\'s mail catcher and the database capped');
     assert.match(r.calls, /^admin_call admin$/m, 'the admin made through the app\'s setup API');
     assert.match(r.calls, /^sample_path \/var\/www\/html\/\.webship-metabase\/sample\/allotment\.sqlite$/m, 'the app reads the sample in the project\'s folder');

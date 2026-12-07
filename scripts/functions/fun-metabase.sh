@@ -99,6 +99,7 @@ function metabase_write_env() {
   own="${project_path}/${METABASE_OWN}" ;
   ( umask 077
     [ -s "${own}/encryption-key" ] || python3 -c 'import secrets; print(secrets.token_hex(32), end="")' > "${own}/encryption-key" ;
+    [ -s "${own}/session-key" ] || python3 -c 'import secrets; print(secrets.token_hex(32), end="")' > "${own}/session-key" ;
     {
       echo "# The settings of the project's Metabase, written by the Metabase builder of the workspace; build again rather"
       echo "# than editing by hand."
@@ -109,6 +110,9 @@ function metabase_write_env() {
       echo "MB_DB_USER=db"
       echo "MB_DB_PASS=db"
       echo "MB_ENCRYPTION_SECRET_KEY=$(cat "${own}/encryption-key")"
+      # Its sessions signed with a key of their own (made once): without one, anyone who can read the database could
+      # forge a session.
+      echo "MB_SESSION_SECRET_KEY=$(cat "${own}/session-key")"
       echo "MB_JETTY_HOST=0.0.0.0"
       echo "MB_JETTY_PORT=${METABASE_PORT}"
       # Its own address: the links it makes, and (on https) its cookies flagged Secure with the proxy's X-Forwarded-Proto.
@@ -232,9 +236,11 @@ function metabase_runtime_config() {
 }
 
 # The command the web container runs off DDEV, from the project's root in it: the image's own start, its settings from
-# the project's file, from a folder its user may write.
+# the project's file, from a folder its user may write. The app stops for good when its database goes away as it
+# starts (a Restore swaps the database under it), and the stack's web container is not started again by itself: the
+# start is tried again, up to five times, and a stop of the container stops the app.
 function metabase_serve_line() {
-  echo "set -a ; . ./${METABASE_OWN}/metabase.env ; set +a ; cd /tmp && exec /app/run_metabase.sh" ;
+  echo "set -a ; . ./${METABASE_OWN}/metabase.env ; set +a ; cd /tmp && n=0 ; trap 'kill -TERM \${pid} 2> /dev/null ; wait \${pid} ; exit 143' TERM INT ; while : ; do /app/run_metabase.sh & pid=\$! ; wait \${pid} && exit 0 ; n=\$((n + 1)) ; [ \${n} -ge 5 ] && exit 1 ; echo \"Metabase stopped; starting it again (\${n} of 4) in 5 s.\" ; sleep 5 ; done" ;
 }
 
 # The containers' memory limits (rt_memory): the app's (the service metabase on DDEV, the stack's web container
