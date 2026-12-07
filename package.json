@@ -1,0 +1,116 @@
+{
+  "name": "@webship.co/workspace-metabase",
+  "version": "1.0.0",
+  "description": "Metabase for the Webship Workspace: a builder for the business-intelligence app (its open-source image by digest, the project's PostgreSQL as its application database, its admin made through its setup API, a made-up sample database, its memory held, no request elsewhere) on DDEV, Docker Compose, Podman and Kubernetes, the testing hook for its step pack @webship-js/metabase-steps, and its AI agents, skill, command and prompts.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "ISC",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webship/workspace-metabase.git"
+  },
+  "files": [
+    "dist/src",
+    "ai",
+    "commands",
+    "features",
+    "scripts",
+    "testing",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "workspacePlugin": {
+    "name": "metabase",
+    "label": "Metabase",
+    "summary": "Run Metabase, business intelligence and dashboards",
+    "needs": [
+      [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "ai-agents",
+      "ai-skills",
+      "ai-commands",
+      "ai-prompts"
+    ],
+    "commands": {
+      "types": [
+        "sites"
+      ],
+      "workspaces": [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "files": [
+        "commands/cmd-metabase-project.sh"
+      ]
+    },
+    "scripts": {
+      "functions": [
+        "scripts/functions/fun-metabase.sh"
+      ],
+      "args": [
+        "scripts/args/arg-metabase.sh"
+      ],
+      "machine": [
+        "scripts/metabase-admin.py",
+        "scripts/allotment.sql",
+        "testing/site.feature"
+      ]
+    },
+    "ai": {
+      "agents": [
+        "ai/agents/metabase-builder.md",
+        "ai/agents/metabase-tester.md"
+      ],
+      "skills": [
+        "ai/skills/metabase-scenarios"
+      ],
+      "commands": [
+        "ai/commands/metabase-test.md"
+      ],
+      "prompts": [
+        "ai/prompts/metabase-build-and-test.md",
+        "ai/prompts/metabase-scenarios-for-a-project.md"
+      ]
+    },
+    "features": [
+      "features/metabase.feature",
+      "features/metabase-runtimes.feature"
+    ],
+    "featuresSite": "cmd-metabase-project.sh ci-metabase --install --runtime docker"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webship.co/workspace-plugin-api": "^1.0.13",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "webship",
+    "workspace",
+    "workspace-plugin",
+    "metabase",
+    "business-intelligence",
+    "dashboards",
+    "sql",
+    "ddev",
+    "docker",
+    "kubernetes",
+    "webship-js"
+  ]
+}
