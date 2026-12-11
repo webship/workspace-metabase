@@ -1,0 +1,10 @@
+[
+  "--install` from a sites folder (dev, test, sandboxes, demos), at https://",
+  ".ddev.site. Its first",
+  "` sets up webship-js with the step pack @webship-js/metabase-steps: its steps sign in, ask SQL questions",
+  "`bash cmd-metabase-project.sh",
+  "`bash cmd-tools-add-users.sh",
+  "`bash cmd-tools-testing.sh",
+  "metabase` makes the user webship-viewer@example.com (not an admin; its password in .webship-metabase/).",
+  "password in"
+]
