@@ -1,6 +1,6 @@
 {
   "name": "@webship.co/workspace-metabase",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Metabase for the Webship Workspace: a builder for the business-intelligence app (its open-source image by digest, the project's PostgreSQL as its application database, its admin made through its setup API, a made-up sample database, its memory held, no request elsewhere) on DDEV, Docker Compose, Podman and Kubernetes, the testing hook for its step pack @webship-js/metabase-steps, and its AI agents, skill, command and prompts.",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
