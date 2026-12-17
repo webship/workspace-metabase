@@ -2,6 +2,10 @@
 
 # @webship.co/workspace-metabase
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship.co/workspace-metabase) · [GitHub](https://github.com/webship/workspace-metabase) · [Issues](https://github.com/webship/workspace-metabase/issues) · [Releases](https://github.com/webship/workspace-metabase/releases) · [Docs](https://webship.co/docs/webship-workspace/1.0.x/plugins/metabase) · [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x)
+<!-- links:end -->
+
 Metabase for the [Webship Workspace](https://github.com/webship/workspace) dashboard: a builder that runs Metabase
 (business intelligence: questions, dashboards and collections over a database) from its open-source image, with the
 project's PostgreSQL as its application database; the [step pack for Metabase](https://github.com/webship/metabase-steps)
@@ -68,7 +72,7 @@ licence. The image `metabase/metabase` on Docker Hub is the open-source edition 
 is the commercial one. The plugin runs the open-source image only, unchanged, as a separate program: it pulls the image,
 talks to the app over HTTP, carries none of its code, and is ISC.
 
-## Use it
+## Install
 
 ```bash
 cd ~/workspace
@@ -77,6 +81,8 @@ bash core/scripts/plugins.sh --activate metabase --with-needs    # plugins.metab
 bash core/scripts/plugins.sh --install metabase                  # the builder, functions, args, AI items
 bash core/scripts/plugins.sh --configure metabase                # nothing to configure: it has no settings file
 ```
+
+Or the same steps with the core's command line, from the workspace: `webship-workspace plugin require metabase --with-needs`, then `plugin activate`, `plugin install` (and `plugin configure`) with the same name.
 
 The same four steps are buttons on the dashboard's **Settings → Plugins** page.
 
@@ -115,6 +121,14 @@ Everything else Metabase does runs in its containers, through the container tool
 | `ai/` | The agents, the skill, the command and the prompts |
 | `src/index.ts` | `register(api)`: what the assistant is told about Metabase here |
 | `features/metabase.feature`, `features/metabase-runtimes.feature` | Scenarios for the dashboard's own browser suite |
+
+## Users and roles
+
+None yet: the plugin makes no test account today.
+
+More roles: planned (`admin`, `analyst`).
+
+Roles as Metabase documents them: https://www.metabase.com/docs/latest/people-and-groups/managing
 
 ## The commands
 
